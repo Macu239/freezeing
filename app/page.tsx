@@ -5,7 +5,7 @@ import question from "@/data/questions/question-1.json";
 export default function Home() {
   return (
     <main>
-      <h1>萬中選一</h1>
+      <h1>小眾生存指南</h1>
       <h3>{question.question}</h3>
       <GuessInput />
     </main>
