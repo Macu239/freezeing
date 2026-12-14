@@ -1,0 +1,45 @@
+{
+        "question": "寫出一個台灣歷任總統",
+        "answers": [
+            {
+                "id": "01",
+                "canonical": "蔣中正",
+                "aliases": ["蔣介石", "蔣公", "老蔣"]
+            },
+            {
+                "id": "02",
+                "canonical": "嚴家淦",
+                "aliases": ["嚴家淦"]
+            },
+            {
+                "id": "03",
+                "canonical": "蔣經國",
+                "aliases": ["蔣經國"]
+            },
+            {
+                "id": "04",
+                "canonical": "李登輝",
+                "aliases": ["阿輝伯"]
+            },
+            {
+                "id": "05",
+                "canonical": "陳水扁",
+                "aliases": ["阿扁"]
+            },
+            {
+                "id": "06",
+                "canonical": "馬英九",
+                "aliases": ["馬總統"]
+            },
+            {
+                "id": "07",
+                "canonical": "蔡英文",
+                "aliases": ["小英"]
+            },
+            {
+                "id": "08",
+                "canonical": "賴清德",
+                "aliases": ["賴皮寮", "賴輕德"]
+            }
+        ]
+}
