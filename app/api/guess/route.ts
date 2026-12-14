@@ -1,9 +1,13 @@
 import { checkGuess } from "@/lib/lookup";
+import { redis } from "@/lib/redis";
+import { todayTaipei } from "@/lib/date";
+import { qkeys, TTL } from "@/lib/keys";
+import { rarity, getTierFor } from "@/lib/score";
 
 export type GuessResponse =
   | { status: "wrong" }
   | { status: "confirm"; canonical: string }
-  | { status: "accepted"; id: string; canonical: string };
+  | { status: "accepted"; id: string; canonical: string;tier:string;points:number };
 
 /**
  * Checks a player's guess on the server.
@@ -35,10 +39,23 @@ export async function POST(request: Request) {
     details = { status: "wrong" };
   } else {
     const canonical = match.canonical;
-    details =
-      match.via === "canonical"
-        ? { status: "accepted", id: match.id, canonical }
-        : { status: "confirm", canonical };
+    if(match.via === "canonical") {
+      const k = qkeys(todayTaipei(), 1);
+      const tx = redis.multi();
+      tx.hincrby(k.count, match.id,1);
+      tx.incr(k.total);
+      tx.hget(k.prior, match.id);
+      tx.expire(k.count, TTL);
+      tx.expire(k.total, TTL);
+      const [c,n, prior] = await tx.exec<[number,number, number | null, number,number]>()
+      if(prior === null) throw new Error(`prior not found for ${match.id}`);
+      const p = rarity(c - 1, n - 1, Number(prior));
+      const tier = getTierFor(p);
+      details = { status: "accepted", id: match.id, canonical, tier:tier.name, points:tier.points };
+      
+    } else {
+      details = { status: "confirm", canonical };
+    }
   }
 
   return Response.json({ ok: true, details });

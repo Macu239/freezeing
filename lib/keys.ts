@@ -1,3 +1,5 @@
+const TTL = 60 * 60 * 24 * 3; //3 days
+
 export function qkeys(date: string, q: number) {
   const p = "day:" + date + ":q" + q;
   return {
@@ -9,3 +11,5 @@ export function qkeys(date: string, q: number) {
     total: `${p}:total`,
   };
 }
+
+export { TTL };

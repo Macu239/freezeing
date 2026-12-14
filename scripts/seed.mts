@@ -2,9 +2,7 @@ import question from "../data/questions/question-1.json";
 import { normalize } from "../lib/normalize";
 import { redis } from "../lib/redis";
 import {todayTaipei} from "../lib/date";
-import {qkeys} from "../lib/keys";
-
-const TTL = 60 * 60 * 24 * 3; //3 days
+import {qkeys, TTL} from "../lib/keys";
 
 const date = process.argv[2] || todayTaipei();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`bad date: ${date}`);

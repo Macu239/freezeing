@@ -7,6 +7,8 @@ export default function GuessInput() {
   const [msg, Setmsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null); // id accepted -> points screen
+  const [tier, setTier] = useState<string | null>(null); // id accepted -> points screen
+  const [points, setPoints] = useState<number | null>(null); // id accepted -> points screen
 
   async function submit(input: string) {
     if (input.trim() === "" || loading) return;
@@ -29,6 +31,8 @@ export default function GuessInput() {
         setText(`${data.details.canonical}`);
       } else {
         setResult(data.details.canonical);
+        setTier(data.details.tier);
+        setPoints(data.details.points);
       }
     } catch (error) {
       if (error instanceof Error) {
@@ -45,7 +49,12 @@ export default function GuessInput() {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     submit(text);
   }
-  if (result !== null) return <p>{result}: ? 分</p>;
+  if (result !== null)
+    return (
+      <p>
+        {result}: {points} 分 ({tier}){" "}
+      </p>
+    );
   return (
     <div>
       <input
