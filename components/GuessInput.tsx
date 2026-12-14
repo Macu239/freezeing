@@ -1,24 +1,42 @@
 "use client";
 import { useState } from "react";
-import { checkGuess, canonicalMap } from "@/lib/lookup";
+import type { GuessResponse } from "@/app/api/guess/route";
 
 export default function GuessInput() {
   const [text, setText] = useState("");
   const [msg, Setmsg] = useState("");
+  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null); // id accepted -> points screen
 
-  function submit(input: string) {
-    if (input.trim() === "") return;
-    const match = checkGuess(input);
-
-    if (match === undefined) {
-      Setmsg("不在答案中");
-      setText("");
-    } else if (match.via == "canonical") {
-      setResult(match.id);
-    } else if (match.via == "alias") {
-      Setmsg(`Do u mean ${canonicalMap.get(match.id)}`);
-      setText(`${canonicalMap.get(match.id)}`);
+  async function submit(input: string) {
+    if (input.trim() === "" || loading) return;
+    setLoading(true);
+    try {
+      const res = await fetch("/api/guess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guess: input }),
+      });
+      if (!res.ok) {
+        throw new Error(`Request failed: ${res.status}`);
+      }
+      const data: { ok: true; details: GuessResponse } = await res.json();
+      if (data.details.status === "wrong") {
+        Setmsg("不在答案中");
+        setText("");
+      } else if (data.details.status === "confirm") {
+        Setmsg(`Do u mean ${data.details.canonical}`);
+        setText(`${data.details.canonical}`);
+      } else {
+        setResult(data.details.canonical);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error(error.message);
+      }
+      Setmsg("發生錯誤，請再試一次");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -27,7 +45,7 @@ export default function GuessInput() {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     submit(text);
   }
-  if (result !== null) return <p>{canonicalMap.get(result)}: ? 分</p>;
+  if (result !== null) return <p>{result}: ? 分</p>;
   return (
     <div>
       <input
@@ -37,7 +55,11 @@ export default function GuessInput() {
           setText(e.target.value);
         }}
       ></input>
-      <button onClick={() => submit(text)} className="submitBtn">
+      <button
+        onClick={() => submit(text)}
+        disabled={loading}
+        className="submitBtn"
+      >
         submit
       </button>
       <p>{msg}</p>
