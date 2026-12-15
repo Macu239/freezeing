@@ -4,42 +4,50 @@
             {
                 "id": "01",
                 "canonical": "蔣中正",
-                "aliases": ["蔣介石", "蔣公", "老蔣"]
+                "aliases": ["蔣介石", "蔣公", "老蔣"],
+                "prior": 0.12
             },
             {
                 "id": "02",
                 "canonical": "嚴家淦",
-                "aliases": ["嚴家淦"]
+                "aliases": [],
+                "prior": 0.005
             },
             {
                 "id": "03",
                 "canonical": "蔣經國",
-                "aliases": ["蔣經國"]
+                "aliases": [],
+                "prior": 0.07
             },
             {
                 "id": "04",
                 "canonical": "李登輝",
-                "aliases": ["阿輝伯"]
+                "aliases": ["阿輝伯"],
+                "prior": 0.06
             },
             {
                 "id": "05",
                 "canonical": "陳水扁",
-                "aliases": ["阿扁"]
+                "aliases": ["阿扁"],
+                "prior": 0.09
             },
             {
                 "id": "06",
                 "canonical": "馬英九",
-                "aliases": ["馬總統"]
+                "aliases": ["馬總統"],
+                "prior": 0.14
             },
             {
                 "id": "07",
                 "canonical": "蔡英文",
-                "aliases": ["小英"]
+                "aliases": ["小英"],
+                "prior": 0.18
             },
             {
                 "id": "08",
                 "canonical": "賴清德",
-                "aliases": ["賴皮寮", "賴輕德"]
+                "aliases": ["賴皮寮", "賴輕德"],
+                "prior": 0.20
             }
         ]
 }
