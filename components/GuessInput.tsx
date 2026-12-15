@@ -20,6 +20,9 @@ export default function GuessInput() {
         body: JSON.stringify({ guess: input }),
       });
       if (!res.ok) {
+        if (res.status === 429) {
+          Setmsg("太快了，休息一下");
+        }
         throw new Error(`Request failed: ${res.status}`);
       }
       const data: { ok: true; details: GuessResponse } = await res.json();
