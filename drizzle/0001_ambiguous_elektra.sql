@@ -1,0 +1,1 @@
+ALTER TABLE "answers" ADD CONSTRAINT "answers_question_id_canonical_unique" UNIQUE("question_id","canonical");

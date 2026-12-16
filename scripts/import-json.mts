@@ -12,6 +12,7 @@ const files = readdirSync(dir)
 
 for (const file of files) {
   const question_JSON = JSON.parse(readFileSync(`${dir}/${file}`, "utf8")); //question json obj
+
   const EPS = 1e-9;
   const sum = question_JSON.answers.reduce(
     (s: number, a: any) => s + a.prior,
@@ -30,6 +31,7 @@ for (const file of files) {
     console.log(`skip ${file}`);
     continue;
   }
+  
   try {
     await db.transaction(async (tx) => {
       const [q] = await tx

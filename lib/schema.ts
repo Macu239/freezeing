@@ -70,7 +70,7 @@ export const answers = pgTable(
     count: integer("count").notNull().default(0),
     approved: boolean("approved").notNull().default(false),
   },
-  (t) => [unique().on(t.id, t.qid)],
+  (t) => [unique().on(t.id, t.qid), unique().on(t.qid, t.canonical)],
 );
 
 /** aliases
@@ -125,9 +125,12 @@ export const misses = pgTable(
     guess: text("guess").notNull(),
     count: integer("count").notNull().default(1),
     verdict: verdict("verdict").notNull().default("pending"),
-    suggestedAnswerId: integer("suggested_answer_id").references(() => answers.id, {
-      onDelete: "set null",
-    }),
+    suggestedAnswerId: integer("suggested_answer_id").references(
+      () => answers.id,
+      {
+        onDelete: "set null",
+      },
+    ),
   },
   (t) => [unique().on(t.qid, t.guess)],
 );
