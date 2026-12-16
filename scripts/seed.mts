@@ -1,8 +1,9 @@
-import question from "../data/questions/01_presidents.json";
-import { normalize } from "../lib/normalize";
+import { db, client } from "../lib/db";
 import { redis } from "../lib/redis";
-import {todayTaipei} from "../lib/date";
-import {qkeys, TTL} from "../lib/keys";
+import { and, eq } from "drizzle-orm";
+import { questions, answers, aliases } from "../lib/schema";
+import { todayTaipei } from "../lib/date";
+import { qkeys, TTL } from "../lib/keys";
 
 const date = process.argv[2] || todayTaipei();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`bad date: ${date}`);
@@ -10,31 +11,53 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`bad date: ${date}`);
 const aliasObj: Record<string, string> = {};
 const canonicalObj: Record<string, string> = {};
 const priorObj: Record<string, number> = {};
-let totalPrior = 0;
 
-for (const ans of question.answers) {
-  for (const alias of [ans.canonical, ...ans.aliases]) {
-    const normalized = normalize(alias);
-
-    const exist = aliasObj[normalized];
-    if (exist !== undefined && exist !== ans.id) {
-      console.warn(`collision: "${normalized}" is both ${exist} and ${ans.id}`);
-    }
-
-    aliasObj[normalized] = ans.id;
-  }
-  canonicalObj[ans.id] = ans.canonical;
-  priorObj[ans.id] = ans.prior;
-  totalPrior += ans.prior;
+const slot = 1; // for now, later to 3->7
+const [q] = await db
+  .select()
+  .from(questions)
+  .where(and(eq(questions.date, date), eq(questions.slot, slot))); // get the question for the given date and slot
+if (!q) {
+  console.warn(`no question for ${date} slot ${slot}`);
+  await client.end();
+  process.exit(0);
 }
 
-const EPS = 1e-9;
-if (totalPrior > 1 + EPS) throw new Error(`priors sum to ${totalPrior}, not 1`);
+const ans = await db
+  .select()
+  .from(answers)
+  .where(and(eq(answers.qid, q.id), eq(answers.approved, true))); //get the approved answers for that question list of objs[{},{}]
 
-const k = qkeys(date, 1);
+const als = await db.select().from(aliases).where(eq(aliases.qid, q.id)); //get the aliases for that question list of objs[{},{}]
+
+const EPS = 1e-9;
+const sum = ans.reduce((s, a) => s + a.prior, 0);
+
+for (const a of ans) {
+  if (sum > 1 + EPS) {
+    console.warn(`Question ${q.id} has answers with total prior > 1`);
+    continue;
+  } // check if in case that we edit the answers thorugh admin panel.
+
+  canonicalObj[a.id] = a.canonical;
+  priorObj[a.id] = a.prior;
+}
+
+for (const al of als) {
+  if (!(String(al.aid) in canonicalObj)) continue; // skip aliases of unapproved answers
+  aliasObj[al.normalized] = String(al.aid);
+}
+if (Object.keys(aliasObj).length === 0) {
+  console.warn(`no approved answers for question ${q.id}`);
+  await client.end(); // close the Postgres connection
+  process.exit(0);
+} // stop the script here 
+
+// seed redis with the question and its answers for the given date and slot
+const k = qkeys(date, slot);
 const tx = redis.multi();
 tx.del(k.text, k.aliases, k.canonical, k.prior);
-tx.set(k.text, question.question);
+tx.set(k.text, q.text);
 tx.hset(k.aliases, aliasObj); //plural, multiple aliases can map to the same answer id
 tx.hset(k.canonical, canonicalObj); //sigular, only one canonical name per answer id
 tx.hset(k.prior, priorObj); //sigular, only one prior per answer id
@@ -45,3 +68,5 @@ tx.expire(k.prior, TTL); //expire in 3 days
 await tx.exec();
 
 console.log(`seeded ${k.aliases}: ${Object.keys(aliasObj).length} aliases`);
+
+await client.end();
