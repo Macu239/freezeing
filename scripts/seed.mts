@@ -1,4 +1,4 @@
-import question from "../data/questions/question-1.json";
+import question from "../data/questions/01_presidents.json";
 import { normalize } from "../lib/normalize";
 import { redis } from "../lib/redis";
 import {todayTaipei} from "../lib/date";

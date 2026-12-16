@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { GuessInput } from "@/components";
-import question from "@/data/questions/question-1.json";
+import question from "@/data/questions/01_presidents.json";
 
 export default function Home() {
   return (
