@@ -1,4 +1,5 @@
 question: 寫出一個台北捷運站
+suffix: 站
 sources:
   - type: csv
     path: sources/taipei_mrt_stations.csv
@@ -8,6 +9,7 @@ sources:
     table: 12
     column: [名稱, 中文]
     opened_column: [啟用日期, 啟用日期]
+    
 expected_count: 119
 
 

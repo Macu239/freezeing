@@ -1,0 +1,11 @@
+question: 寫出一個台灣的機場
+sources:
+  - type: wiki_table
+    url: https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E6%A9%9F%E5%A0%B4%E5%88%97%E8%A1%A8
+    table: 2
+    column: 機場名稱
+    # common names players actually type, e.g. 小港機場, 清泉崗機場
+    alias_column: 俗名
+# scope: the 17 civil airports in Wikipedia's main table
+# (military-only and closed airports are other tables on the page)
+expected_count: 17

@@ -1,0 +1,11 @@
+question: 寫出一個台灣百岳
+sources:
+  - type: wiki_table
+    url: https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%99%BE%E5%B2%B3
+    table: 0
+    column: 山名
+    # space-separated old names, e.g. 玉山 -> 新高山
+    alias_column: 常見別名
+# review: some Wikipedia aliases are too generic to keep
+# (火山, 東山, 南山, 北山, 西山, 前山, 尖山); delete them in the JSON
+expected_count: 100

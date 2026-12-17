@@ -1,0 +1,15 @@
+question: 寫出一個台灣小吃
+sources:
+  - type: wiki_navbox
+    url: https://zh.wikipedia.org/zh-tw/%E5%8F%B0%E7%81%A3%E5%B0%8F%E5%90%83
+    table: 5
+    rows: [小吃, 飯、粥類, 麵食類, 甜點]
+  - type: manual
+    names: [滷肉飯, 地瓜球, 車輪餅, 甘梅薯條]
+# 粥, 便當, 米粉: too generic. 大屌燒: excluded on purpose.
+# TODO (later): show a custom message when a player guesses 大屌燒.
+exclude: [粥, 便當, 米粉, 大屌燒]
+# the old name becomes an alias of the new one
+rename:
+  粽: 肉粽
+expected_count: 145

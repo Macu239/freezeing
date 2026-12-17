@@ -51,7 +51,7 @@ if (Object.keys(aliasObj).length === 0) {
   console.warn(`no approved answers for question ${q.id}`);
   await client.end(); // close the Postgres connection
   process.exit(0);
-} // stop the script here 
+} // stop the script here
 
 // seed redis with the question and its answers for the given date and slot
 const k = qkeys(date, slot);
