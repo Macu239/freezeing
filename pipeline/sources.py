@@ -2,6 +2,8 @@ import pandas as pd
 import requests
 from io import StringIO
 import re
+from urllib.parse import quote
+from lxml import html as lxml_html
 
 HEADERS = {"User-Agent": "niche-guide-pipeline/0.1 (personal project)"}
 
@@ -67,3 +69,35 @@ def load_wiki_navbox(src):
 def load_manual(src):
     """Return the names written directly in the topic YAML."""
     return sorted(set(name.strip() for name in src["names"]))
+
+
+CJK = re.compile(r"[一-鿿]")
+
+
+def chinese_name(text):
+    """Drop Latin-letter words from a name; return "" if no Chinese is left."""
+    if not CJK.search(text):
+        return ""
+    return re.sub(r"[A-Za-z][A-Za-z'.\s]*", "", text).strip()
+
+
+def load_wiki_award(src):
+    """Read one award's nominee list from each edition page and return the names."""
+    first, last = src["editions"]
+    names = set()
+    for n in range(first, last + 1):
+        title = src["page"].format(n=n)
+        url = "https://zh.wikipedia.org/zh-tw/" + quote(title)
+        doc = lxml_html.fromstring(requests.get(url, headers=HEADERS, timeout=30).text)
+        heads = [h for h in doc.xpath("//h2|//h3|//h4") if h.text_content().strip().startswith(src["heading"])]
+        if not heads:
+            raise ValueError(f"{title}: heading {src['heading']} not found")
+        table = heads[0].xpath("following::table[1]")[0]
+        for row in table.xpath(".//tr")[1:]:
+            cells = [" ".join(c.text_content().split()) for c in row.xpath("./td|./th")]
+            cells = [c for c in cells if c]
+            if cells:
+                name = chinese_name(cells[0])
+                if name:
+                    names.add(name)
+    return sorted(names)

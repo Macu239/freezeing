@@ -1,6 +1,6 @@
 import sys
 import yaml
-from sources import load_csv, load_wiki_table, load_wiki_navbox, load_manual
+from sources import load_csv, load_wiki_table, load_wiki_navbox, load_manual, load_wiki_award
 from aliases import aliases_for_all
 from priors import priors_for_all
 import os
@@ -29,6 +29,8 @@ for src in topic["sources"]:
         names = load_wiki_navbox(src)
     elif src["type"] == "manual":
         names = load_manual(src)
+    elif src["type"] == "wiki_award":
+        names = load_wiki_award(src)
     else:
         raise ValueError(f"unknown source type: {src['type']}")
     print(src["type"], len(names))
