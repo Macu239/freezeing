@@ -3,6 +3,13 @@ import { NextResponse } from "next/server";
 // NextRequest: the incoming request type. `import type` means it is erased at build time (types only).
 import type { NextRequest } from "next/server";
 import { isAdmin } from "./lib/admin-auth";
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+
+const limiter = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(5, "15 m"),
+});
 
 /**
  * Gate for every route matched by `config.matcher` below (the /admin pages).
@@ -12,11 +19,24 @@ import { isAdmin } from "./lib/admin-auth";
  * @param request - The incoming request for an /admin URL.
  * @returns NextResponse.next() to let the request through, or a 401 that asks for a login.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const auth = request.headers.get("authorization");
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
+  const key = `admin:${ip}`; // name of this IP's failure counter in Redis
+
+  // 1) Blocked? getRemaining only READS the count, it does not add to it.
+  const { remaining } = await limiter.getRemaining(key);
+  if (remaining <= 0) {
+    return new NextResponse("Too many attempts", { status: 429 });
+  }
 
   // Correct credentials: let the request continue to the page.
-  if (isAdmin(request.headers.get("authorization"))) return NextResponse.next();
+  if (isAdmin(auth)) return NextResponse.next();
 
+  // Wrong password: limit() ADDS 1. Skip it when there is no header,
+  //    because the first visit has none, and that visit is just what makes the popup appear.
+  if (auth) await limiter.limit(key);
   // Wrong or missing credentials: reply 401 Unauthorized instead of the page.
   return new NextResponse("Auth required", {
     status: 401,

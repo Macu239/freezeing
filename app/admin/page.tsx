@@ -4,8 +4,12 @@ import { questions, answers } from "@/lib/schema";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { toggleApproved } from "./action";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { isAdmin } from "@/lib/admin-auth";
 
 async function QuestionList() {
+  if (!isAdmin((await headers()).get("authorization"))) notFound();
   await connection(); // "this part runs per request", so new Date() is the real today
   const qs = await db.select().from(questions).orderBy(questions.date);
   const allAnswers = await db.select().from(answers).orderBy(answers.id);
