@@ -49,3 +49,6 @@ data/questions/
 pipeline/.venv/
 
 pipeline/sources/
+
+__pycache__/
+*.pyc
