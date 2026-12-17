@@ -1,0 +1,13 @@
+question: 寫出一個台北捷運站
+sources:
+  - type: csv
+    path: sources/taipei_mrt_stations.csv
+    column: StationName
+  - type: wiki_table
+    url: https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E6%8D%B7%E9%81%8B%E7%92%B0%E7%8B%80%E7%B7%9A
+    table: 12
+    column: [名稱, 中文]
+    opened_column: [啟用日期, 啟用日期]
+expected_count: 119
+
+
