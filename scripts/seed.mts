@@ -14,7 +14,7 @@ async function seedSlot(slot: number) {
   const canonicalObj: Record<string, string> = {};
   const priorObj: Record<string, number> = {};
   const k = qkeys(date, slot);
-  
+
   const [q] = await db
     .select()
     .from(questions)
@@ -65,6 +65,8 @@ async function seedSlot(slot: number) {
   }
   if (Object.keys(aliasObj).length === 0) {
     console.warn(`no approved answers for question ${q.id}`);
+    await redis.del(k.text, k.aliases, k.canonical, k.prior, k.pinyin, k.count, k.total);
+    await redis.del(k.text, k.aliases, k.canonical, k.prior, k.pinyin, k.count, k.total);
     return;
   } // skip this slot; the loop goes on to the next one
 
