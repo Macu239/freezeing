@@ -9,6 +9,7 @@ export function qkeys(date: string, q: number) {
     prior: `${p}:prior`,
     count: `${p}:counts`,
     total: `${p}:total`,
+    pinyin: `${p}:pinyin`,
   };
 }
 

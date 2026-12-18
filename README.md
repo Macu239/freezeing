@@ -44,7 +44,7 @@ Answers are checked on the server and never sent to the browser. Both the player
 4. A custom variant map (臺 → 台, 裏 → 裡, ...)
 5. Strip spaces and punctuation
 
-So 臺北, 台北, and 「台 北！」 all match the same answer. Exact alias lookup is live. Matching by toneless pinyin and by small typos (edit distance 1) is planned.
+So 臺北, 台北, and 「台 北！」 all match the same answer. An exact alias match is tried first. If there is none, the guess is matched by toneless pinyin, so a homophone typo like 台北俥站 still finds 台北車站. The player is asked to confirm a pinyin match. Matching small typos (edit distance 1) is planned.
 
 The input handles Chinese IMEs (注音) correctly: pressing Enter to pick a character candidate does not submit the guess.
 
@@ -79,6 +79,8 @@ expected_count: 60
 3. **Estimates popularity priors** by having an LLM score how likely a typical Taiwanese player is to think of each answer.
 4. **Writes a JSON answer bank**, which I review and import into Postgres.
 
+Steps 2 and 3 can run on the Groq API, or locally in Claude Code with `--claude`: the script writes the answer list to `pipeline/work/`, Claude Code fills in aliases and a popularity ranking following [`pipeline/CLAUDE_LLM_PROMPT.md`](pipeline/CLAUDE_LLM_PROMPT.md), and a second run turns the ranking into Zipf priors.
+
 After launch, any guess that 3 or more players typed but that isn't on the list will be sent to an LLM each night, and valid ones get added to the list after review (planned).
 
 ## Tech stack
@@ -88,7 +90,8 @@ After launch, any guess that 3 or more players typed but that isn't on the list 
 | Web app and API | Next.js (App Router, Route Handlers), React, TypeScript, Tailwind CSS |
 | Today's game state | Upstash Redis (answer lookup, live counts, rate limiting) |
 | Source of truth | Postgres on Supabase, with Drizzle ORM |
-| Content pipeline | Python, pandas, lxml, Groq LLM API |
+| Content pipeline | Python, pandas, lxml, Groq LLM API or Claude Code |
+| Homophone matching | pinyin-pro, opencc-js |
 | Hosting | Vercel |
 
 ## Running locally

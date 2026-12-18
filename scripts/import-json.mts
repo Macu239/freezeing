@@ -3,7 +3,7 @@ import { db, client } from "../lib/db";
 import { questions, answers, aliases } from "../lib/schema";
 import { readdirSync, readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
-import { pinyin } from "pinyin-pro";
+import { toPinyin } from "@/lib/pinyin";
 
 const dir = "data/questions";
 const files = readdirSync(dir)
@@ -31,7 +31,7 @@ for (const file of files) {
     console.log(`skip ${file}`);
     continue;
   }
-  
+
   try {
     await db.transaction(async (tx) => {
       const [q] = await tx
@@ -58,7 +58,7 @@ for (const file of files) {
             qid: q.id,
             alias: alias,
             normalized: n,
-            pinyin: pinyin(n, { toneType: "none", type: "array" }).join(""),
+            pinyin: toPinyin(n),
           });
         }
       }

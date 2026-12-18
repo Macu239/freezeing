@@ -2,22 +2,44 @@ import { normalize } from "../lib/normalize";
 import { redis } from "../lib/redis";
 import { todayTaipei } from "../lib/date";
 import { qkeys } from "../lib/keys";
+import { toPinyin } from "./pinyin";
 
-type Match = { id: string; via: "canonical" | "alias", canonical: string };
+type Match = {
+  id: string;
+  via: "canonical" | "alias" | "pinyin";
+  canonical: string;
+};
+
 /**
  * Checks a player's guess against today's answer bank.
- * @example checkGuess("老蔣") // "01"
+ * Exact alias match first; a toneless-pinyin (homophone) match only on a miss.
+ * @example checkGuess("小英") // { id: "07", via: "alias", canonical: "蔡英文" }
  * @param input - The raw guess as typed by the player.
- * @returns The matching answer id, or undefined if the guess is not valid.
+ * @returns The match and how it was found, or undefined if the guess is not valid.
  */
 async function checkGuess(input: string): Promise<Match | undefined> {
   const k = qkeys(todayTaipei(), 1);
   const normalized = normalize(input);
-  const id = await redis.hget<string>(k.aliases, normalized);
-  if (id === null) return undefined;
+  let via: Match["via"] | undefined;
+
+  // exact alias first; pinyin only when there is no exact match
+  let id = await redis.hget<string>(k.aliases, normalized);
+  if (id === null) {
+    const py = toPinyin(normalized);
+    id = await redis.hget<string>(k.pinyin, py);
+    if (id === null) return undefined;
+    via = "pinyin";
+  }
+
+  // id with no canonical name: stale or half-seeded Redis data
   const canonical = await redis.hget<string>(k.canonical, id);
   if (canonical === null) return undefined;
-  return { id: String(id), via: normalize(canonical) === normalized ? "canonical" : "alias", canonical};
+
+  return {
+    id: String(id),
+    via: via ?? (normalize(canonical) === normalized ? "canonical" : "alias"),
+    canonical,
+  };
 }
 
 //testing line

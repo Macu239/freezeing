@@ -9,6 +9,7 @@ const date = process.argv[2] || todayTaipei();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`bad date: ${date}`);
 
 const aliasObj: Record<string, string> = {};
+const pinyinObj: Record<string, string> = {};
 const canonicalObj: Record<string, string> = {};
 const priorObj: Record<string, number> = {};
 
@@ -37,15 +38,20 @@ for (const a of ans) {
   if (sum > 1 + EPS) {
     console.warn(`Question ${q.id} has answers with total prior > 1`);
     continue;
-  } // check if in case that we edit the answers thorugh admin panel.
+  } // in case the answers were edited through the admin panel
 
   canonicalObj[a.id] = a.canonical;
   priorObj[a.id] = a.prior;
 }
 
+// highest prior first, so a shared pinyin goes to the more common answer
+als.sort((x, y) => (priorObj[y.aid] ?? 0) - (priorObj[x.aid] ?? 0));
 for (const al of als) {
   if (!(String(al.aid) in canonicalObj)) continue; // skip aliases of unapproved answers
   aliasObj[al.normalized] = String(al.aid);
+  if (al.pinyin && !(al.pinyin in pinyinObj)) {
+    pinyinObj[al.pinyin] = String(al.aid);
+  }
 }
 if (Object.keys(aliasObj).length === 0) {
   console.warn(`no approved answers for question ${q.id}`);
@@ -56,15 +62,18 @@ if (Object.keys(aliasObj).length === 0) {
 // seed redis with the question and its answers for the given date and slot
 const k = qkeys(date, slot);
 const tx = redis.multi();
-tx.del(k.text, k.aliases, k.canonical, k.prior);
+tx.del(k.text, k.aliases, k.canonical, k.prior, k.pinyin);
 tx.set(k.text, q.text);
 tx.hset(k.aliases, aliasObj); //plural, multiple aliases can map to the same answer id
-tx.hset(k.canonical, canonicalObj); //sigular, only one canonical name per answer id
-tx.hset(k.prior, priorObj); //sigular, only one prior per answer id
-tx.expire(k.text, TTL); //expire in 3 days
-tx.expire(k.aliases, TTL); //expire in 3 days
-tx.expire(k.canonical, TTL); //expire in 3 days
-tx.expire(k.prior, TTL); //expire in 3 days
+tx.hset(k.canonical, canonicalObj); //singular, only one canonical name per answer id
+tx.hset(k.prior, priorObj); //singular, only one prior per answer id
+tx.hset(k.pinyin, pinyinObj); //one answer id per pinyin; highest prior wins
+// expire in 3 days
+tx.expire(k.text, TTL);
+tx.expire(k.aliases, TTL);
+tx.expire(k.canonical, TTL);
+tx.expire(k.prior, TTL);
+tx.expire(k.pinyin, TTL);
 await tx.exec();
 
 console.log(`seeded ${k.aliases}: ${Object.keys(aliasObj).length} aliases`);
