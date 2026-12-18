@@ -1,0 +1,12 @@
+question: 寫出一個美國的州
+# scope: the 50 states; 華盛頓哥倫比亞特區 is not a state
+sources:
+  - type: wiki_table
+    url: https://zh.wikipedia.org/zh-tw/%E7%BE%8E%E5%9C%8B%E5%B7%9E%E4%BB%BD%E5%88%97%E8%A1%A8
+    table: 0
+    column: 州名
+    # not using alias_column 簡稱: mostly junk one-character forms (密蘇里州 -> 蘇州);
+    # the real short forms (加州, 德州, ...) come from the LLM aliases instead
+# also accept the name without 州 (加利福尼亞州 -> 加利福尼亞)
+short_alias_suffix: 州
+expected_count: 50

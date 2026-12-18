@@ -1,0 +1,19 @@
+question: 寫出一個星座（全天 88 星座）
+# scope: the 88 IAU constellations, Taiwan names from Wikipedia (中文名).
+# The 12 zodiac signs are included, so astrology names players use are aliases.
+sources:
+  - type: wiki_table
+    url: https://zh.wikipedia.org/zh-tw/%E6%98%9F%E5%BA%A7%E5%88%97%E8%A1%A8
+    table: 0
+    column: 中文名
+# also accept the name without 座 (獵戶 -> 獵戶座)
+short_alias_suffix: 座
+aliases:
+  白羊座: [牡羊座]
+  室女座: [處女座]
+  人馬座: [射手座]
+  寶瓶座: [水瓶座]
+  摩羯座: [山羊座]
+  天秤座: [天平座]
+  蝎虎座: [蠍虎座]
+expected_count: 88

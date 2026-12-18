@@ -54,3 +54,4 @@ __pycache__/
 *.pyc
 
 REVIEW_PROMPT.md
+pipeline/work/

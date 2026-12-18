@@ -105,6 +105,11 @@ def priors_for_all(question, names, runs=3, batch_size=25, pause=15, s=1.0):
         """Sort by total score (high first), then by the top-group ranking."""
         return (-totals[name], tiebreak.get(name, len(top_order)))
 
+    return zipf_priors(names, sort_key, s)
+
+
+def zipf_priors(names, sort_key, s=1.0):
+    """Sort names by sort_key and give Zipf priors; names with equal keys share their weights."""
     order = sorted(names, key=sort_key)
     weights = [1 / r ** s for r in range(1, len(order) + 1)]
     total_weight = sum(weights)

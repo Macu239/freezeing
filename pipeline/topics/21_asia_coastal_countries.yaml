@@ -1,0 +1,42 @@
+question: 寫出一個有海岸線的亞洲國家
+# scope (decided 2026-12-18):
+# - countries: UN members + 臺灣 + 巴勒斯坦 (same rule as the capitals question)
+# - countries spanning two continents count (俄羅斯, 土耳其, 喬治亞, 賽普勒斯)
+# - coast = an ocean or a sea connected to one; the Caspian does not count,
+#   so 哈薩克, 土庫曼, 亞塞拜然 are out
+sources:
+  - type: wiki_table
+    url: https://zh.wikipedia.org/zh-tw/%E4%BA%9E%E6%B4%B2%E5%9C%8B%E5%AE%B6%E5%88%97%E8%A1%A8
+    table: 1
+    column: 簡稱
+exclude:
+  # dependent territories
+  - 英屬印度洋領地
+  - 聖誕島
+  - 科科斯群島
+  - 香港
+  - 澳門
+  - 亞克羅提利與德凱利亞
+  # unrecognized states
+  - 阿布哈茲
+  - 北賽普勒斯
+  - 南奧塞提亞
+  # landlocked
+  - 阿富汗
+  - 亞美尼亞
+  - 不丹
+  - 吉爾吉斯
+  - 寮國
+  - 蒙古
+  - 尼泊爾
+  - 塔吉克
+  - 烏茲別克
+  # Caspian coast only
+  - 亞塞拜然
+  - 哈薩克
+  - 土庫曼
+aliases:
+  朝鮮: [北韓]
+  韓國: [南韓]
+  阿聯: [阿拉伯聯合大公國, 阿聯酋]
+expected_count: 38

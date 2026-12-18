@@ -1,0 +1,41 @@
+question: 寫出一個奧運比賽項目
+# scope: the current program = 2024 Paris (summer) + 2026 Milan-Cortina (winter).
+# Both the sport (自由車) and its disciplines (游泳, 跳水, 沙灘排球) count,
+# except discipline names that mean nothing on their own (公路賽, 競速...),
+# which are excluded below.
+sources:
+  - type: wiki_table   # 2024: sport column
+    url: https://zh.wikipedia.org/zh-tw/2024%E5%B9%B4%E5%A4%8F%E5%AD%A3%E5%A5%A7%E6%9E%97%E5%8C%B9%E5%85%8B%E9%81%8B%E5%8B%95%E6%9C%83
+    table: 8
+    column: [2024年7月/8月, 2024年7月/8月]
+  - type: wiki_table   # 2024: discipline column
+    url: https://zh.wikipedia.org/zh-tw/2024%E5%B9%B4%E5%A4%8F%E5%AD%A3%E5%A5%A7%E6%9E%97%E5%8C%B9%E5%85%8B%E9%81%8B%E5%8B%95%E6%9C%83
+    table: 8
+    column: [2024年7月/8月, 2024年7月/8月.1]
+  - type: wiki_table   # 2026: discipline column
+    url: https://zh.wikipedia.org/zh-tw/2026%E5%B9%B4%E5%86%AC%E5%AD%A3%E5%A5%A7%E6%9E%97%E5%8C%B9%E5%85%8B%E9%81%8B%E5%8B%95%E6%9C%83
+    table: 12
+    column: 2026年2月.1
+exclude:
+  # schedule-table rows that are not sports
+  - 儀式
+  - 每日金牌數
+  - 累積金牌數
+  - 2024年7月/8月
+  - 2026年2月
+  # umbrella name nobody types
+  - 水上項目
+  # discipline names that mean nothing without their sport
+  - 公路賽
+  - 場地賽
+  - 山地賽
+  - 三項賽
+  - 場地障礙賽
+  - 盛裝舞步賽
+  - 競速
+  # same thing as an answer already in the list
+  - 室內排球
+  - 競技體操
+aliases:
+  3×3籃球: [三對三籃球, 3對3籃球]
+expected_count: 58
