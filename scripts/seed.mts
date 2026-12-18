@@ -13,12 +13,24 @@ async function seedSlot(slot: number) {
   const pinyinObj: Record<string, string> = {};
   const canonicalObj: Record<string, string> = {};
   const priorObj: Record<string, number> = {};
+  const k = qkeys(date, slot);
+  
   const [q] = await db
     .select()
     .from(questions)
     .where(and(eq(questions.date, date), eq(questions.slot, slot))); // get the question for the given date and slot
   if (!q) {
     console.warn(`no question for ${date} slot ${slot}`);
+
+    await redis.del(
+      k.text,
+      k.aliases,
+      k.canonical,
+      k.prior,
+      k.pinyin,
+      k.count,
+      k.total,
+    );
     return;
   }
 
@@ -57,7 +69,6 @@ async function seedSlot(slot: number) {
   } // skip this slot; the loop goes on to the next one
 
   // seed redis with the question and its answers for the given date and slot
-  const k = qkeys(date, slot);
   const tx = redis.multi();
   tx.del(k.text, k.aliases, k.canonical, k.prior, k.pinyin);
   tx.set(k.text, q.text);
