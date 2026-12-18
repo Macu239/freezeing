@@ -1,4 +1,5 @@
 const TTL = 60 * 60 * 24 * 3; //3 days
+const SLOTS = 3; //how many questions a day
 
 export function qkeys(date: string, q: number) {
   const p = "day:" + date + ":q" + q;
@@ -13,4 +14,4 @@ export function qkeys(date: string, q: number) {
   };
 }
 
-export { TTL };
+export { TTL, SLOTS };

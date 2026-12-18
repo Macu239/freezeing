@@ -1,6 +1,5 @@
 import { normalize } from "../lib/normalize";
 import { redis } from "../lib/redis";
-import { todayTaipei } from "../lib/date";
 import { qkeys } from "../lib/keys";
 import { toPinyin } from "./pinyin";
 
@@ -11,14 +10,20 @@ type Match = {
 };
 
 /**
- * Checks a player's guess against today's answer bank.
+ * Checks a player's guess against one question's answer bank.
  * Exact alias match first; a toneless-pinyin (homophone) match only on a miss.
- * @example checkGuess("小英") // { id: "07", via: "alias", canonical: "蔡英文" }
+ * @example checkGuess("小英", "2026-12-18", 1) // { id: "07", via: "alias", canonical: "蔡英文" }
  * @param input - The raw guess as typed by the player.
+ * @param date - The Taipei date (YYYY-MM-DD); the caller computes it once per request.
+ * @param slot - Which of the day's questions (1..SLOTS).
  * @returns The match and how it was found, or undefined if the guess is not valid.
  */
-async function checkGuess(input: string): Promise<Match | undefined> {
-  const k = qkeys(todayTaipei(), 1);
+async function checkGuess(
+  input: string,
+  date: string,
+  slot: number,
+): Promise<Match | undefined> {
+  const k = qkeys(date, slot);
   const normalized = normalize(input);
   let via: Match["via"] | undefined;
 

@@ -1,7 +1,7 @@
 import { checkGuess } from "@/lib/lookup";
 import { redis } from "@/lib/redis";
 import { todayTaipei } from "@/lib/date";
-import { qkeys, TTL } from "@/lib/keys";
+import { qkeys, TTL, SLOTS } from "@/lib/keys";
 import { rarity, getTierFor } from "@/lib/score";
 import { guessLimit } from "@/lib/ratelimit";
 
@@ -15,12 +15,14 @@ export type GuessResponse =
       tier: string;
       points: number;
     };
+export type Accepted = Extract<GuessResponse, { status: "accepted" }>;
+
 
 /**
  * Checks a player's guess on the server.
- * Expects a JSON body like { "guess": "老蔣" }.
+ * Expects a JSON body like { "guess": "小英", "slot": 1 }.
  * @param request - The incoming POST request.
- * @returns 200 with { ok: true, data: GuessResponse }, or 400 on bad input.
+ * @returns 200 with { ok: true, details: GuessResponse }, 400 on bad input, or 429 when rate limited.
  */
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
@@ -41,12 +43,18 @@ export async function POST(request: Request) {
     typeof body !== "object" ||
     body === null ||
     !("guess" in body) ||
-    typeof body.guess !== "string"
+    typeof body.guess !== "string" ||
+    !("slot" in body) ||
+    typeof body.slot !== "number" ||
+    !Number.isInteger(body.slot) ||
+    body.slot < 1 ||
+    body.slot > SLOTS
   ) {
     return Response.json({ error: "bad request" }, { status: 400 });
   }
 
-  const match = await checkGuess(body.guess);
+  const date = todayTaipei(); // once per request, so lookup and counts use the same day
+  const match = await checkGuess(body.guess, date, body.slot);
 
   let details: GuessResponse;
   if (!match) {
@@ -54,7 +62,7 @@ export async function POST(request: Request) {
   } else {
     const canonical = match.canonical;
     if (match.via === "canonical") {
-      const k = qkeys(todayTaipei(), 1);
+      const k = qkeys(date, body.slot);
       const tx = redis.multi();
       tx.hincrby(k.count, match.id, 1);
       tx.incr(k.total);

@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
-import type { GuessResponse } from "@/app/api/guess/route";
+import type { GuessResponse, Accepted } from "@/app/api/guess/route";
 
-export default function GuessInput() {
+export default function GuessInput({
+  slot,
+  onAccepted,
+}: {
+  slot: number;
+  onAccepted: (r: Accepted) => void;
+}) {
   const [text, setText] = useState("");
   const [msg, Setmsg] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<string | null>(null); // id accepted -> points screen
-  const [tier, setTier] = useState<string | null>(null); // id accepted -> points screen
-  const [points, setPoints] = useState<number | null>(null); // id accepted -> points screen
 
   async function submit(input: string) {
     if (input.trim() === "" || loading) return;
@@ -17,7 +20,7 @@ export default function GuessInput() {
       const res = await fetch("/api/guess", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guess: input }),
+        body: JSON.stringify({ guess: input, slot: slot }),
       });
       if (!res.ok) {
         if (res.status === 429) {
@@ -30,12 +33,10 @@ export default function GuessInput() {
         Setmsg("不在答案中");
         setText("");
       } else if (data.details.status === "confirm") {
-        Setmsg(`Do u mean ${data.details.canonical}`);
+        Setmsg(`你是說 ${data.details.canonical} 嗎？`);
         setText(`${data.details.canonical}`);
       } else {
-        setResult(data.details.canonical);
-        setTier(data.details.tier);
-        setPoints(data.details.points);
+        onAccepted(data.details);
       }
     } catch (error) {
       if (error instanceof Error) {
@@ -52,12 +53,6 @@ export default function GuessInput() {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     submit(text);
   }
-  if (result !== null)
-    return (
-      <p>
-        {result}: {points} 分 ({tier}){" "}
-      </p>
-    );
   return (
     <div>
       <input
