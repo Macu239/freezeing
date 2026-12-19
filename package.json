@@ -2,6 +2,7 @@
   "name": "freezing",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "predev": "tsx --env-file=.env.local scripts/seed.mts",
     "dev": "next dev",
