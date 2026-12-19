@@ -2,8 +2,13 @@
 import { useState, useEffect } from "react";
 import GuessInput from "./GuessInput";
 import type { Accepted } from "@/app/api/guess/route";
+import { QUESTION_SECONDS } from "@/lib/keys";
 
-type Saved = { current: number; results: Accepted[] };
+type Saved = {
+  current: number;
+  results: (Accepted | null)[];
+  deadline: number;
+};
 
 /**
  * Reads today's saved progress from localStorage. Browser only: Game is
@@ -30,29 +35,52 @@ export default function Game({
   date: string;
 }) {
   const [current, setCurrent] = useState(() => loadSaved(date)?.current ?? 0);
-  const [results, setResults] = useState<Accepted[]>(
+  const [results, setResults] = useState<(Accepted | null)[]>(
     () => loadSaved(date)?.results ?? [],
   );
+  const [deadline, setDeadline] = useState(
+    () => loadSaved(date)?.deadline ?? Date.now() + QUESTION_SECONDS * 1000,
+  );
   useEffect(() => {
-    localStorage.setItem(`game:${date}`, JSON.stringify({ current, results }));
-  }, [date, current, results]);
+    localStorage.setItem(
+      `game:${date}`,
+      JSON.stringify({ current, results, deadline }),
+    );
+  }, [date, current, results, deadline]);
+
+  /**
+   * Stores this question's result, only if it has none yet, so a late
+   * second report can never shift the later questions' results.
+   * @param r - The accepted answer, or null when time ran out.
+   */
+  function record(r: Accepted | null) {
+    setResults((prev) => (prev.length === current ? [...prev, r] : prev));
+  }
 
   // finished: checked first, because questions[current] does not exist past the last one
   if (current === questions.length) {
-    const total = results.reduce((sum, x) => sum + x.points, 0);
+    const total = results.reduce((sum, x) => sum + (x?.points ?? 0), 0);
     return <h3>今日總分：{total} 分</h3>;
   }
 
   const q = questions[current];
-  const r = results[current]; // the accepted answer for this question, if any
+  const r = results[current]; // undefined: still playing; null: time ran out
 
-  if (r) {
+  if (r !== undefined) {
     return (
       <div>
         <p>
-          {r.canonical}：{r.points} 分（{r.tier}）
+          {r === null
+            ? "時間到！0 分"
+            : `${r.canonical}：${r.points} 分（${r.tier}）`}
         </p>
-        <button autoFocus onClick={() => setCurrent((c) => c + 1)}>
+        <button
+          autoFocus
+          onClick={() => {
+            setCurrent((c) => c + 1);
+            setDeadline(Date.now() + QUESTION_SECONDS * 1000);
+          }}
+        >
           {current + 1 < questions.length ? "下一題" : "看結果"}
         </button>
       </div>
@@ -68,7 +96,9 @@ export default function Game({
       <GuessInput
         key={current}
         slot={q.slot}
-        onAccepted={(a) => setResults((prev) => [...prev, a])}
+        deadline={deadline}
+        onAccepted={record}
+        onTimeUp={() => record(null)}
       />
     </div>
   );
