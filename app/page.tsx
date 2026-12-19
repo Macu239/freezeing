@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Game } from "@/components";
+import { GameClient } from "@/components";
 import { redis } from "@/lib/redis";
-import { qkeys,SLOTS } from "@/lib/keys";
+import { qkeys, SLOTS } from "@/lib/keys";
 import { todayTaipei } from "@/lib/date";
 
 async function TodayGame() {
@@ -14,7 +14,7 @@ async function TodayGame() {
     .map((text, i) => ({ slot: i + 1, text }))
     .filter((q): q is { slot: number; text: string } => q.text !== null);
   if (qs.length === 0) return <h3>今天沒有題目</h3>;
-  return <Game questions={qs} />;
+  return <GameClient questions={qs} date={date} />;
 }
 
 export default function Home() {

@@ -55,3 +55,4 @@ __pycache__/
 
 REVIEW_PROMPT.md
 pipeline/work/
+pipeline/CLAUDE_LLM_PROMPT.md
